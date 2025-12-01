@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vokabeltrainer mit Bildern</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --fg: #111827;
+      --accent: #2563eb;
+      --accent-soft: rgba(37,99,235,0.08);
+      --border: #e5e7eb;
+      --card: #ffffff;
+      --danger: #ef4444;
+      --muted: #6b7280;
+      --radius-lg: 18px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        Segoe UI, sans-serif;
+      background: radial-gradient(circle at top, #e5edff 0, #f5f5f7 45%, #f5f5f7 100%);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .app-shell {
+      max-width: 1080px;
+      width: 100%;
+      margin: 24px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      box-shadow: 0 18px 60px rgba(15, 23, 42, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 20px 24px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .title-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 18px;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      letter-spacing: -0.03em;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    h1 span.sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: 12px;
+      padding: 12px 12px 16px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .app-shell {
+        margin: 12px;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-header h2 {
+      font-size: 15px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-header h2 span {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #dbeafe;
+    }
+
+    .card-header small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      font: inherit;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      background: #f9fafb;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="file"]:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+    }
+
+    input[type="file"] {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      font: inherit;
+      border-radius: 999px;
+      padding: 8px 14px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease,
+        opacity 0.12s ease;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding-inline: 10px;
+    }
+
+    .btn-ghost:hover {
+      background: #f3f4f6;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .button-row-right {
+      margin-left: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .list {
+      border-radius: var(--radius-md);
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      padding: 8px 10px;
+      font-size: 11px;
+      max-height: 160px;
+      overflow: auto;
+    }
+
+    .list-empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .list ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .list li span.term {
+      font-weight: 500;
+    }
+
+    .pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: white;
+    }
+
+    /* Quiz */
+
+    .quiz-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .quiz-meta span strong {
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle input {
+      margin: 0;
+      width: 13px;
+      height: 13px;
+      accent-color: var(--accent);
+    }
+
+    .quiz-card {
+      flex: 1;
+      border-radius: 22px;
+      background: radial-gradient(circle at top left, #eff6ff 0, #ffffff 45%, #f9fafb 100%);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: space-between;
+      min-height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 110% -10%, rgba(37, 99, 235, 0.08), transparent 55%);
+      opacity: 0.9;
+    }
+
+    .quiz-card-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .quiz-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .quiz-word {
+      font-size: clamp(22px, 3vw, 26px);
+      font-weight: 650;
+      letter-spacing: -0.04em;
+    }
+
+    .quiz-image {
+      margin-top: 6px;
+      max-height: 140px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      object-fit: cover;
+      width: auto;
+      max-width: 100%;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+      background: #020617;
+    }
+
+    .quiz-translation {
+      font-size: 15px;
+      font-weight: 500;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      align-self: flex-start;
+      background: #111827;
+      color: #f9fafb;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.7);
+    }
+
+    .quiz-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-actions-left {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .quiz-actions-right {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.02);
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      color: var(--fg);
+      padding-inline: 12px;
+    }
+
+    .btn-outline:hover {
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    .btn-good {
+      background: #16a34a;
+      color: #f9fafb;
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.45);
+    }
+
+    .btn-bad {
+      background: #f97316;
+      color: #111827;
+      box-shadow: 0 10px 22px rgba(249, 115, 22, 0.45);
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 12px 0;
+    }
+
+    .empty-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 4px;
+      background: #f9fafb;
+    }
+
+    footer {
+      padding: 8px 16px 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="title-block">
+      <div class="logo-pill">V</div>
+      <h1>
+        Vokabelstudio
+        <span class="sub">Dein minimalistischer Vokabeltrainer mit Bildern</span>
+      </h1>
+    </div>
+    <div class="header-badges">
+      <div class="badge">
+        <div class="badge-dot"></div>
+        <span id="badge-count">0 Vokabeln gespeichert</span>
+      </div>
+      <div class="badge">
+        🧠
+        <span>Einzel-Abfrage Modus</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- LINKER BLOCK: EINGABE -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>
+            Vokabeln anlegen
+            <span>Text + optionales Bild</span>
+          </h2>
+          <small>Alles bleibt lokal in deinem Browser (localStorage).</small>
+        </div>
+      </div>
+
+      <form id="vocab-form">
+        <div class="field-row">
+          <label>
+            Fremdsprache
+            <input type="text" id="field-foreign" placeholder="z.B. dog" required />
+          </label>
+
+          <label>
+            Bedeutung / Übersetzung
+            <input type="text" id="field-native" placeholder="z.B. Hund" required />
+          </label>
+        </div>
+
+        <label>
+          Bild (optional, wird mit der Vokabel gespeichert)
+          <input type="file" id="field-image" accept="image/*" />
+        </label>
+
+        <div class="button-row">
+          <div class="hint">
+            Tipp: Du kannst dir ein Foto der Vokabel (z.B. Gegenstand, Karteikarte) machen
+            und hier direkt hochladen.
+          </div>
+          <div class="button-row-right">
+            <button type="button" class="btn-ghost" id="btn-clear-all">
+              Alles zurücksetzen
+            </button>
+            <button type="submit" class="btn-primary">
+              + Vokabel speichern
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div>
+        <div class="hint" style="margin-bottom:4px;">
+          Deine Vokabeln
+        </div>
+        <div class="list" id="vocab-list">
+          <div class="list-empty">
+            Noch keine Vokabeln gespeichert. Lege oben deine erste Vokabel an.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECHTER BLOCK: QUIZ -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>
+            Abfrage
+            <span>Eine Vokabel nach der anderen</span>
+          </h2>
+          <small>Wort merken, dann Lösung aufdecken – wie digitale Karteikarten.</small>
+        </div>
+      </div>
+
+      <div class="quiz-wrapper">
+        <div class="quiz-meta">
+          <span>
+            Runde:
+            <strong><span id="quiz-position">0</span>/<span id="quiz-total">0</span></strong>
+          </span>
+          <div class="toggle-row">
+            <label class="toggle">
+              <input type="checkbox" id="toggle-direction" />
+              <span>Frage in Fremdsprache (Standard)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="quiz-card" id="quiz-card">
+          <div class="quiz-card-inner" id="quiz-content">
+            <div class="empty-state" id="quiz-empty">
+              <div class="empty-icon">📚</div>
+              <div>Noch keine Vokabeln zum Abfragen.</div>
+              <div>Lege links ein paar Vokabeln an und starte dann deine Session.</div>
+            </div>
+
+            <div id="quiz-active" style="display:none;">
+              <div class="quiz-label" id="quiz-label">Frage</div>
+              <div class="quiz-word" id="quiz-word">Hund</div>
+              <img
+                id="quiz-image"
+                class="quiz-image"
+                src=""
+                alt="Vokabelbild"
+                style="display:none;"
+              />
+              <div
+                class="quiz-translation"
+                id="quiz-translation"
+                style="display:none;"
+              >
+                dog
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-actions">
+            <div class="quiz-actions-left">
+              <span class="stat-dot"></span>
+              <span id="quiz-progress-text">Bereit, eine neue Session zu starten.</span>
+            </div>
+            <div class="quiz-actions-right">
+              <button type="button" class="btn-outline" id="btn-reveal" disabled>
+                Lösung anzeigen
+              </button>
+              <button type="button" class="btn-bad" id="btn-wrong" disabled>
+                Nicht gewusst
+              </button>
+              <button type="button" class="btn-good" id="btn-right" disabled>
+                Gewusst
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="button-row" style="margin-top: 6px;">
+          <div class="hint">
+            Neue Runde: Alle Vokabeln werden gemischt und nacheinander abgefragt.
+          </div>
+          <button type="button" class="btn-primary" id="btn-start-quiz">
+            Neue Abfrage starten
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <strong>Vokabelstudio</strong> – läuft komplett im Browser, keine Anmeldung, keine Cloud.
+    </div>
+    <div>
+      Status: <span id="footer-status">bereit</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // --- Datenstruktur & Storage -------------------------------------
+  const STORAGE_KEY = "vocab_studio_data_v1";
+
+  /** @type {{id:string, foreign:string, native:string, image?:string}[]} */
+  let vocabList = [];
+
+  let quizOrder = [];
+  let quizIndex = 0;
+  let quizKnown = 0;
+  let quizUnknown = 0;
+  let currentVocabId = null;
+
+  // DOM-Referenzen
+  const fieldForeign = document.getElementById("field-foreign");
+  const fieldNative = document.getElementById("field-native");
+  const fieldImage = document.getElementById("field-image");
+  const vocabForm = document.getElementById("vocab-form");
+  const vocabListEl = document.getElementById("vocab-list");
+  const badgeCount = document.getElementById("badge-count");
+  const footerStatus = document.getElementById("footer-status");
+
+  const quizTotalEl = document.getElementById("quiz-total");
+  const quizPosEl = document.getElementById("quiz-position");
+  const quizLabelEl = document.getElementById("quiz-label");
+  const quizWordEl = document.getElementById("quiz-word");
+  const quizImageEl = document.getElementById("quiz-image");
+  const quizTranslationEl = document.getElementById("quiz-translation");
+  const quizEmptyEl = document.getElementById("quiz-empty");
+  const quizActiveEl = document.getElementById("quiz-active");
+  const quizProgressText = document.getElementById("quiz-progress-text");
+
+  const btnClearAll = document.getElementById("btn-clear-all");
+  const btnStartQuiz = document.getElementById("btn-start-quiz");
+  const btnReveal = document.getElementById("btn-reveal");
+  const btnRight = document.getElementById("btn-right");
+  const btnWrong = document.getElementById("btn-wrong");
+  const toggleDirection = document.getElementById("toggle-direction");
+
+  // --- Helpers ------------------------------------------------------
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabList));
+    } catch (e) {
+      console.warn("Konnte nicht in localStorage speichern", e);
+    }
+    updateBadgeCount();
+  }
+
+  function loadFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          vocabList = parsed.filter(
+            (v) => v && typeof v.foreign === "string" && typeof v.native === "string"
+          );
+        }
+      }
+    } catch (e) {
+      console.warn("Konnte nicht aus localStorage lesen", e);
+    }
+    updateBadgeCount();
+    renderVocabList();
+    updateQuizMeta();
+  }
+
+  function updateBadgeCount() {
+    const count = vocabList.length;
+    if (count === 1) {
+      badgeCount.textContent = "1 Vokabel gespeichert";
+    } else {
+      badgeCount.textContent = `${count} Vokabeln gespeichert`;
+    }
+  }
+
+  function renderVocabList() {
+    if (!vocabList.length) {
+      vocabListEl.innerHTML =
+        '<div class="list-empty">Noch keine Vokabeln gespeichert. Lege oben deine erste Vokabel an.</div>';
+      return;
+    }
+
+    const items = vocabList
+      .map((v) => {
+        const hasImage = v.image ? '<span class="pill">Bild</span>' : "";
+        return `<li>
+            <span><span class="term">${escapeHtml(v.foreign)}</span> · ${escapeHtml(
+          v.native
+        )}</span>
+            ${hasImage}
+          </li>`;
+      })
+      .join("");
+
+    vocabListEl.innerHTML = `<ul>${items}</ul>`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function setFooterStatus(text) {
+    footerStatus.textContent = text;
+  }
+
+  // --- Vokabel hinzufügen ------------------------------------------
+
+  vocabForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const foreign = fieldForeign.value.trim();
+    const native = fieldNative.value.trim();
+    const file = fieldImage.files[0];
+
+    if (!foreign || !native) return;
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function (event) {
+        const imageDataUrl = event.target.result;
+        addVocabulary(foreign, native, imageDataUrl);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      addVocabulary(foreign, native, null);
+    }
+  });
+
+  function addVocabulary(foreign, native, imageDataUrl) {
+    const vocab = {
+      id: String(Date.now()) + "-" + Math.random().toString(16).slice(2),
+      foreign,
+      native,
+      image: imageDataUrl || null,
+    };
+
+    vocabList.push(vocab);
+    saveToStorage();
+    renderVocabList();
+    updateQuizMeta();
+
+    fieldForeign.value = "";
+    fieldNative.value = "";
+    fieldImage.value = "";
+    fieldForeign.focus();
+
+    setFooterStatus("Vokabel gespeichert. Du kannst direkt weiter tippen.");
+  }
+
+  // --- Alles löschen -----------------------------------------------
+
+  btnClearAll.addEventListener("click", () => {
+    if (!vocabList.length) return;
+    const sure = confirm(
+      "Willst du wirklich alle gespeicherten Vokabeln löschen? Dies kann nicht rückgängig gemacht werden."
+    );
+    if (!sure) return;
+
+    vocabList = [];
+    saveToStorage();
+    renderVocabList();
+    resetQuizState();
+    updateQuizMeta();
+    setFooterStatus("Alle Vokabeln wurden gelöscht.");
+  });
+
+  // --- Quiz-Logik --------------------------------------------------
+
+  function resetQuizState() {
+    quizOrder = [];
+    quizIndex = 0;
+    quizKnown = 0;
+    quizUnknown = 0;
+    currentVocabId = null;
+    quizEmptyEl.style.display = vocabList.length ? "none" : "flex";
+    quizActiveEl.style.display = vocabList.length ? "flex" : "none";
+    quizWordEl.textContent = "";
+    quizTranslationEl.textContent = "";
+    quizTranslationEl.style.display = "none";
+    quizImageEl.style.display = "none";
+    btnReveal.disabled = true;
+    btnRight.disabled = true;
+    btnWrong.disabled = true;
+    quizProgressText.textContent = vocabList.length
+      ? "Bereit für eine neue Runde."
+      : "Lege zuerst Vokabeln an, um mit der Abfrage zu starten.";
+    quizTotalEl.textContent = vocabList.length;
+    quizPosEl.textContent = "0";
+  }
+
+  function updateQuizMeta() {
+    quizTotalEl.textContent = vocabList.length;
+    if (!vocabList.length) {
+      quizPosEl.textContent = "0";
+    }
+  }
+
+  function startQuiz() {
+    if (!vocabList.length) {
+      alert("Bitte lege zuerst Vokabeln an, bevor du die Abfrage startest.");
+      return;
+    }
+
+    quizOrder = vocabList.map((_, idx) => idx);
+    shuffleArray(quizOrder);
+    quizIndex = 0;
+    quizKnown = 0;
+    quizUnknown = 0;
+
+    quizEmptyEl.style.display = "none";
+    quizActiveEl.style.display = "flex";
+    btnReveal.disabled = false;
+    btnRight.disabled = true;
+    btnWrong.disabled = true;
+
+    showCurrentCard();
+    quizProgressText.textContent = "Session gestartet – schau dir die Vokabel an.";
+    setFooterStatus("Abfrage läuft.");
+  }
+
+  function showCurrentCard() {
+    if (!quizOrder.length || quizIndex >= quizOrder.length) {
+      // Session vorbei
+      quizPosEl.textContent = quizOrder.length.toString();
+      quizProgressText.textContent =
+        quizOrder.length === 0
+          ? "Keine Vokabeln für die Abfrage."
+          : `Runde fertig. ✔️ Gewusst: ${quizKnown} · ❌ Nicht gewusst: ${quizUnknown}`;
+      btnReveal.disabled = true;
+      btnRight.disabled = true;
+      btnWrong.disabled = true;
+      setFooterStatus("Abfrage abgeschlossen. Du kannst eine neue Runde starten.");
+      return;
+    }
+
+    const vocabIdx = quizOrder[quizIndex];
+    const vocab = vocabList[vocabIdx];
+    currentVocabId = vocab.id;
+
+    const askForeign = !toggleDirection.checked; // Standard: Frage in Fremdsprache
+
+    const questionText = askForeign ? vocab.foreign : vocab.native;
+    const answerText = askForeign ? vocab.native : vocab.foreign;
+
+    quizLabelEl.textContent = askForeign ? "Fremdsprache → Bedeutung" : "Bedeutung → Fremdsprache";
+    quizWordEl.textContent = questionText || "";
+    quizTranslationEl.textContent = answerText || "";
+    quizTranslationEl.style.display = "none";
+
+    if (vocab.image) {
+      quizImageEl.src = vocab.image;
+      quizImageEl.style.display = "block";
+    } else {
+      quizImageEl.style.display = "none";
+    }
+
+    quizPosEl.textContent = (quizIndex + 1).toString();
+    quizTotalEl.textContent = vocabList.length.toString();
+
+    btnReveal.disabled = false;
+    btnRight.disabled = true;
+    btnWrong.disabled = true;
+  }
+
+  function revealAnswer() {
+    if (!currentVocabId) return;
+    quizTranslationEl.style.display = "inline-flex";
+    btnRight.disabled = false;
+    btnWrong.disabled = false;
+    quizProgressText.textContent =
+      "Hast du die Vokabel gewusst? Markiere deine Antwort.";
+  }
+
+  function markAnswer(isKnown) {
+    if (!currentVocabId) return;
+
+    if (isKnown) {
+      quizKnown++;
+    } else {
+      quizUnknown++;
+    }
+
+    quizIndex++;
+    quizTranslationEl.style.display = "none";
+
+    if (quizIndex >= quizOrder.length) {
+      showCurrentCard(); // beendet Session und zeigt Zusammenfassung
+      return;
+    }
+
+    showCurrentCard();
+    quizProgressText.textContent =
+      "Nächste Vokabel geladen. Schau dir zuerst nur das Fragewort an.";
+  }
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+
+  // Events
+  btnStartQuiz.addEventListener("click", startQuiz);
+  btnReveal.addEventListener("click", revealAnswer);
+  btnRight.addEventListener("click", () => markAnswer(true));
+  btnWrong.addEventListener("click", () => markAnswer(false));
+
+  toggleDirection.addEventListener("change", () => {
+    if (quizOrder.length && quizIndex < quizOrder.length) {
+      showCurrentCard();
+      quizProgressText.textContent =
+        "Fragerichtung geändert. Schau dir die neue Frage an.";
+    }
+  });
+
+  // Init
+  loadFromStorage();
+  resetQuizState();
+</script>
+</body>
+</html>
